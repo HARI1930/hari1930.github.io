@@ -389,8 +389,9 @@ const PROFILE = {
   site: "https://hari1930.github.io",
   // Free visitor stats: sign up at goatcounter.com, pick a code (e.g. "haripavan"), and put it here.
   analytics: { goatcounter: "" },
-  // Contact form: messages arrive in "email" below. The first message sends you an activation email; click Activate once.
-  contactForm: true,
+  // Contact form (free, Web3Forms): get your key at https://web3forms.com (enter your Gmail, the key arrives by email) and paste it here.
+  // Without a key, the form opens the visitor's email app with the message ready to send.
+  contactForm: { web3formsKey: "" },
   // Live AI for NIRA (Gemini, via your free Cloudflare Worker). Paste the Worker URL here, e.g. "https://nira.yourname.workers.dev".
   // Leave "" to use NIRA's built-in answers only.
   ai: { endpoint: "https://nira.haripavanpuvvula1019.workers.dev" },
@@ -793,13 +794,21 @@ $('footer').innerHTML = `<div class="wrap">© 2026–${Math.max(2027, new Date()
 
 /* ================= contact form (FormSubmit) + analytics ================= */
 if (P.contactForm) { const f = $('cform'); f.style.display = '';
-  f.addEventListener('submit', async e => { e.preventDefault(); const fd = Object.fromEntries(new FormData(f)); if (fd._honey) return;
-    const st = $('cstat'); st.className = ''; st.textContent = 'Sending…'; f.querySelector('button').disabled = true;
-    try { const r = await fetch(`https://formsubmit.co/ajax/${encodeURIComponent(P.email)}`, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({ name: fd.name, email: fd.email, company: fd.company, message: fd.message, _subject: `Portfolio message from ${fd.name}`, _template: 'table', _captcha: 'false' }) });
-      if (!r.ok) throw 0; st.className = 'ok'; st.textContent = `✓ Sent. ${first} will get back to you soon.`; f.reset();
-    } catch (err) { st.className = 'bad'; st.innerHTML = `Couldn't send. Please email <a href="mailto:${esc(P.email)}" style="color:var(--cyan)">${esc(P.email)}</a>`; }
-    f.querySelector('button').disabled = false; }); }
+  f.addEventListener('submit', async e => { e.preventDefault(); const W3 = (P.contactForm.web3formsKey || '').trim(); const fd = Object.fromEntries(new FormData(f)); if (fd._honey) return;
+    const st = $('cstat'), btn = f.querySelector('button'); st.className = '';
+    const subject = `Portfolio message from ${fd.name}${fd.company ? ' (' + fd.company + ')' : ''}`;
+    if (!W3) {   // no key yet: open the visitor's email app with everything filled in
+      location.href = `mailto:${P.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(`${fd.message}\n\n${fd.name}\n${fd.email}${fd.company ? '\n' + fd.company : ''}`)}`;
+      st.className = 'ok'; st.textContent = 'Your email app is opening with the message ready. Just press Send.'; return; }
+    st.textContent = 'Sending…'; btn.disabled = true;
+    try {
+      const r = await fetch('https://api.web3forms.com/submit', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({ access_key: W3, subject, from_name: 'Portfolio · hari1930.github.io', name: fd.name, email: fd.email, replyto: fd.email, company: fd.company || '-', message: fd.message, botcheck: '' }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok || !j.success) throw new Error(j.message || r.status);
+      st.className = 'ok'; st.textContent = `✓ Sent! ${first} will get back to you soon.`; f.reset();
+    } catch (err) { st.className = 'bad'; st.innerHTML = `Couldn't send (${esc(err.message || 'network error')}). Please email <a href="mailto:${esc(P.email)}" style="color:var(--cyan)">${esc(P.email)}</a>`; }
+    btn.disabled = false; }); }
 if (P.analytics && P.analytics.goatcounter && location.protocol.startsWith('http')) { const s = document.createElement('script'); s.async = true; s.src = 'https://gc.zgo.at/count.js';
   s.dataset.goatcounter = `https://${P.analytics.goatcounter}.goatcounter.com/count`; document.head.append(s); }
 
@@ -1042,8 +1051,11 @@ function orbs(){
   })();
 }
 
-/* ================= NIRA voice: prerecorded af_heart clips (instant), system voice fallback ================= */
-let voiceOn = false, actx = null, curSrc = null, VOICE = null, speakId = 0;
+/* ================= NIRA voice: af_heart ONLY =================
+   - built-in answers: prerecorded af_heart clips in voice/ (instant)
+   - live AI answers: Kokoro af_heart running in the visitor's browser (one-time download, then cached)
+   No device/system voice is ever used, so there is only one voice. */
+let voiceOn = false, actx = null, analyser = null, VOICE = null, speakId = 0, curAudio = null, sources = [], playT = 0;
 const vs = m => $('voiceState').textContent = m;
 VOICE = {"6tq2oh": "6tq2oh.mp3", "job5id": "job5id.mp3", "yehhgf": "yehhgf.mp3", "1emlmxa": "1emlmxa.mp3", "1j2wcub": "1j2wcub.mp3", "gk2hoa": "gk2hoa.mp3", "14owhrc": "14owhrc.mp3", "jc7ejx": "jc7ejx.mp3", "1gesild": "1gesild.mp3", "6u1fjq": "6u1fjq.mp3", "1lo6cya": "1lo6cya.mp3", "ipelpe": "ipelpe.mp3", "195kum8": "195kum8.mp3", "12an0k": "12an0k.mp3", "x8i1t2": "x8i1t2.mp3", "m5zk14": "m5zk14.mp3", "197xq56": "197xq56.mp3", "ixuor2": "ixuor2.mp3", "kvr1dw": "kvr1dw.mp3", "jxb1d4": "jxb1d4.mp3", "1bk937s": "1bk937s.mp3", "15ff947": "15ff947.mp3", "z2wh8g": "z2wh8g.mp3", "h1g4e4": "h1g4e4.mp3", "7fbs56": "7fbs56.mp3", "t0r5yz": "t0r5yz.mp3"}; // prerecorded af_heart clips in voice/
 function spokenText(html){
@@ -1054,34 +1066,83 @@ function spokenText(html){
   return (out || t.slice(0, 420)).trim();
 }
 function clipKey(s){ let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36); }
-function stopVoice(){ try { speechSynthesis.cancel(); } catch(e){} if (curAudio) { try { curAudio.pause(); } catch(e){} curAudio = null; } if (curSrc) { try { curSrc.stop(); } catch(e){} curSrc = null; } }
-async function playClip(url, id){
-  try { if (location.protocol === 'file:') throw 0; actx = actx || new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === 'suspended') await actx.resume();
-    const buf = await actx.decodeAudioData(await (await fetch(url)).arrayBuffer()); if (id !== speakId) return;
-    stopVoice(); const s = actx.createBufferSource(); s.buffer = buf; const an = actx.createAnalyser(); an.fftSize = 256;
-    s.connect(an).connect(actx.destination); s.start(); curSrc = s; const d = new Uint8Array(an.frequencyBinCount);
-    (function meter(){ if (curSrc !== s) return; an.getByteFrequencyData(d); speaking = Math.max(speaking, d.reduce((a, b) => a + b, 0) / d.length / 70); requestAnimationFrame(meter); })();
-    s.onended = () => { if (curSrc === s) curSrc = null; };
-    return true;
-  } catch(e) {
-    // opened from a local folder (file://): fetch is blocked, so use a plain audio element
-    try { if (id !== speakId) return true; const a = new Audio(url); curAudio = a; await a.play();
-      const pulse = setInterval(() => { if (a.paused || a.ended || curAudio !== a) return clearInterval(pulse); speaking = .55 + Math.random() * .4; }, 90);
-      return true; } catch(e2) { return false; }
-  }
+function audioCtx(){
+  if (!actx) { actx = new (window.AudioContext || window.webkitAudioContext)(); analyser = actx.createAnalyser(); analyser.fftSize = 256; analyser.connect(actx.destination);
+    const d = new Uint8Array(analyser.frequencyBinCount);
+    (function meter(){ analyser.getByteFrequencyData(d); const lvl = d.reduce((a, b) => a + b, 0) / d.length / 70; if (lvl > .02) speaking = Math.max(speaking, lvl); requestAnimationFrame(meter); })(); }
+  if (actx.state === 'suspended') actx.resume(); return actx;
 }
-let curAudio = null;
-function femaleVoice(){ const v = speechSynthesis.getVoices(); const pref = ['Google UK English Female','Microsoft Aria','Microsoft Jenny','Samantha','Microsoft Zira','Karen','Moira','Tessa','Google US English'];
-  for (const n of pref) { const f = v.find(x => x.name.includes(n)); if (f) return f; } return v.find(x => /female|aria|jenny|zira|samantha/i.test(x.name)) || v.find(x => x.lang.startsWith('en')); }
-async function speak(html){
+function stopVoice(){
+  sources.forEach(s => { try { s.stop(); } catch(e){} }); sources = []; playT = 0; kjob = null;
+  if (curAudio) { try { curAudio.pause(); } catch(e){} curAudio = null; }
+}
+function schedule(buf){
+  const c = audioCtx(); const s = c.createBufferSource(); s.buffer = buf; s.connect(analyser);
+  playT = Math.max(playT, c.currentTime + .05); s.start(playT); playT += buf.duration; sources.push(s);
+  s.onended = () => { sources = sources.filter(x => x !== s); };
+}
+async function playClip(url, id){
+  if (location.protocol === 'file:') {             // opened from a local folder: plain audio element
+    try { const a = new Audio(url); curAudio = a; await a.play();
+      const p = setInterval(() => { if (a.paused || a.ended || curAudio !== a) return clearInterval(p); speaking = .55 + Math.random() * .4; }, 90); return true; } catch(e) { return false; }
+  }
+  try { const c = audioCtx(); const buf = await c.decodeAudioData(await (await fetch(url)).arrayBuffer()); if (id !== speakId) return true; stopVoice(); schedule(buf); return true; }
+  catch(e) { return false; }
+}
+/* ---- Kokoro af_heart in a background worker ---- */
+const KCODE = `
+import { KokoroTTS } from "https://cdn.jsdelivr.net/npm/kokoro-js@1.2.1/dist/kokoro.web.js";
+let tts;
+self.onmessage = async (e) => {
+  const d = e.data;
+  try {
+    if (d.type === 'load') {
+      if (!tts) tts = await KokoroTTS.from_pretrained("onnx-community/Kokoro-82M-v1.0-ONNX", { dtype: "q8", device: "wasm",
+        progress_callback: p => { if (p.status === 'progress' && p.file && /onnx/.test(p.file)) self.postMessage({ type: 'progress', v: Math.round(p.progress) }); } });
+      self.postMessage({ type: 'ready' });
+    } else if (d.type === 'speak') {
+      const a = await tts.generate(d.text, { voice: "af_heart", speed: 1.03 });
+      self.postMessage({ type: 'audio', id: d.id, seq: d.seq, audio: a.audio, sr: a.sampling_rate }, [a.audio.buffer]);
+    }
+  } catch (err) { self.postMessage({ type: 'error', id: d.id, msg: String(err) }); }
+};`;
+let kk = null, kkState = 'idle', kjob = null;
+function kokoroInit(){
+  if (kkState !== 'idle') return; kkState = 'loading';
+  vs("Preparing NIRA's af_heart voice (one-time download, about 90 MB)…");
+  try {
+    kk = new Worker(URL.createObjectURL(new Blob([KCODE], { type: 'text/javascript' })), { type: 'module' });
+    kk.onmessage = e => { const d = e.data;
+      if (d.type === 'progress') vs(`Preparing NIRA's af_heart voice… ${d.v}% (one-time)`);
+      if (d.type === 'ready') { kkState = 'ready'; vs(''); pump(); }
+      if (d.type === 'audio') { if (!kjob || d.id !== kjob.id) return; kjob.busy = false; kjob.i++;
+        const c = audioCtx(); const b = c.createBuffer(1, d.audio.length, d.sr); b.copyToChannel(d.audio, 0); schedule(b); pump(); }
+      if (d.type === 'error') { if (kkState !== 'ready') { kkState = 'failed'; vs("NIRA's voice isn't supported on this browser, so replies are shown as text."); }
+        else if (kjob) { kjob.busy = false; kjob.i++; pump(); } } };
+    kk.onerror = () => { kkState = 'failed'; vs("NIRA's voice isn't supported on this browser, so replies are shown as text."); };
+    kk.postMessage({ type: 'load' });
+  } catch (e) { kkState = 'failed'; }
+}
+const SAY = [[/[\w.+-]+@[\w-]+\.[\w.]+\w/g, 'the email address shown on screen'], [/\bNIRA\b/g, 'Neera'], [/\bHari\b/g, 'Hahri'], [/(\d)–(\d)/g, '$1 to $2'],
+  [/ @ /g, ' at '], [/B\.Tech/g, 'B Tech'], [/\bROS 2\b/g, 'ross two'], [/\bROS\b/g, 'ross'], [/\bIoT\b/g, 'I o T'], [/·/g, ','], [/C\+\+/g, 'C plus plus'], [/₹/g, 'rupees '], [/https?:\/\/\S+/g, 'the link shown on screen']];
+function pump(){ if (!kjob || kkState !== 'ready' || kjob.busy || kjob.i >= kjob.chunks.length) return; kjob.busy = true; kk.postMessage({ type: 'speak', text: kjob.chunks[kjob.i], id: kjob.id, seq: kjob.i }); }
+function kokoroSpeak(text, id){
+  let s = text; for (const [a, b] of SAY) s = s.replace(a, b);
+  const chunks = []; let cur = '';
+  for (const sent of (s.match(/[^.!?]+[.!?]+|[^.!?]+$/g) || [s])) { if ((cur + sent).length > 180 && cur) { chunks.push(cur.trim()); cur = ''; } cur += sent; }
+  if (cur.trim()) chunks.push(cur.trim());
+  kjob = { id, chunks, i: 0, busy: false };
+  if (kkState === 'idle') kokoroInit(); pump();
+}
+async function speak(html, live){
   if (!voiceOn) return; const text = spokenText(html); const id = ++speakId; stopVoice();
-  const file = VOICE && VOICE[clipKey(text)];
+  const file = !live && VOICE && VOICE[clipKey(text)];
   if (file && await playClip('voice/' + file, id)) return;
   if (id !== speakId) return;
-  try { const u = new SpeechSynthesisUtterance(text); const fv = femaleVoice(); if (fv) u.voice = fv; u.rate = 1.02; u.pitch = 1.08; u.onboundary = () => speaking = .8; speechSynthesis.speak(u); } catch(e){}
+  if (kkState !== 'failed') kokoroSpeak(live ? spokenText(html) : text, id);
 }
 $('voiceBtn').onclick = () => { voiceOn = !voiceOn; $('voiceBtn').classList.toggle('on', voiceOn); $('voiceBtn').textContent = voiceOn ? '🔊 Voice' : '🔈 Voice';
-  if (voiceOn) { try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); actx.resume(); } catch(e){} speak(VOICE_ON_LINE()); } else { stopVoice(); } };
+  if (voiceOn) { try { audioCtx(); } catch(e){} if (P.ai && P.ai.endpoint) kokoroInit(); speak(VOICE_ON_LINE()); } else { stopVoice(); speakId++; vs(''); } };
 const VOICE_ON_LINE = () => `Voice on. Hi, I'm NIRA. Ask me anything about ${first}.`;
 
 /* ================= NIRA chat + terminal ================= */
@@ -1100,8 +1161,8 @@ $('orbBtn').onclick = () => $('nira').classList.contains('open') ? closeNira() :
 $('nClose').onclick = closeNira;
 $('nsugg').onclick = e => { if (e.target.tagName === 'BUTTON') ask(e.target.textContent, true); };
 let typing = Promise.resolve();
-function reply(html, sys){
-  if (nmode === 'chat') speak(html);
+function reply(html, sys, live){
+  if (nmode === 'chat') speak(html, live);
   typing = typing.then(() => new Promise(res => {
     const d = document.createElement('div'); d.className = 'a' + (sys ? ' sys' : ''); nlog.append(d);
     const plain = html.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>');
@@ -1223,7 +1284,7 @@ async function askAI(q){
     const r = await fetch(P.ai.endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ messages: convo }), signal: ctl.signal });
     clearTimeout(to); const j = await r.json(); d.remove();
     if (!r.ok || !j.reply) throw new Error(j.error || r.status);
-    convo.push({ role: 'model', text: j.reply }); reply(fmtAI(j.reply));
+    convo.push({ role: 'model', text: j.reply }); reply(fmtAI(j.reply), false, true);
   } catch (e) {
     d.remove(); convo.pop();
     const c = cannedReply(q.toLowerCase()); reply(c || (AI_ERR()));
