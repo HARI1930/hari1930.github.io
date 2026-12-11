@@ -1,3 +1,5 @@
+© 2026–2027 Hari Pavan Puvvula. All rights reserved. See LICENSE.
+
 # Hari Pavan Puvvula — Portfolio
 
 ## Update your site
@@ -18,7 +20,8 @@
 - **Terminal** (press `` ` ``): neofetch, ls -a, cat, skills | grep, awards --year, mqtt, sim ped, matrix, secrets…
 - **Command palette** (Ctrl/⌘ + K) · **R** recruiter brief · **J** JSON profile · **P** Live Lab pedestrian · **S** secrets · **?** shortcuts
 - **Live Lab**: an ADAS simulator with ACC, FCW, AEB, an EDR log and a CAN bus feed.
-- **Chess**: each visit loads a fresh, rated mate-in-1 or mate-in-2 puzzle live from the free Lichess.org puzzle API (public domain). If Lichess can't be reached, it uses 12 built-in, engine-verified classic puzzles. Rules engine: `js/chess.js` (chess.js, BSD licence).
+- **Chess**: a new mate-in-1 or mate-in-2 puzzle every visit (live rated puzzles plus 600 built-in, engine-verified puzzles). Rules engine: `js/chess.js` (chess.js, BSD licence).
+- **AI Vision Lab**: ADAS camera (on-device object detection, FCW/AEB, EDR snapshots) and a hand-controlled 3D robot arm. **Digital Twin**: 3D mecanum robot with LiDAR.
 
 ## The 4 secrets (spoilers)
 1. ♞ **Checkmate**: solve the chess puzzle.

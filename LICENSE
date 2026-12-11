@@ -1,0 +1,17 @@
+Copyright (c) 2026-2027 Hari Pavan Puvvula. All rights reserved.
+
+This repository and the website published from it (https://hari1930.github.io),
+including its source code, visual design, layout, animations, illustrations,
+images, audio, text and other content, are the exclusive property of
+Hari Pavan Puvvula.
+
+No licence is granted. You may view the website in a web browser. You may NOT
+copy, reproduce, modify, distribute, republish, host, sell, or create derivative
+works from any part of this repository or website, in whole or in part, without
+prior written permission from the copyright holder.
+
+Third-party components keep their own licences:
+- chess.js (js/chess.js): BSD 2-Clause licence, (c) Jeff Hlywa.
+- Voice clips generated with the Kokoro-82M model (Apache 2.0).
+
+Permission requests: haripavanpuvvula1019@gmail.com
