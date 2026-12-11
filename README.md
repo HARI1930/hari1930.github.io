@@ -27,3 +27,9 @@
 4. 📡 **MQTT Override**: in the terminal, `ls -a` → `cat .mosquitto.conf` → `mqtt sub hari/#` → `mqtt pub hari/lab/door/cmd unlock`.
 
 All four unlock "Core Team Clearance". Each secret plays the Matrix rain.
+
+## Site files
+- `404.html`: custom "signal lost" page · `manifest.webmanifest`: lets visitors install the site as an app · `robots.txt` and `sitemap.xml`: help Google find the site
+- `images/og.jpg`: the preview card shown when the link is shared on LinkedIn or WhatsApp
+- Contact form: the first message triggers a FormSubmit activation email. Click **Activate** once.
+- Visitor stats: set `analytics: { goatcounter: "yourcode" }` in the content block.
