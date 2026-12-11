@@ -289,6 +289,7 @@ footer{padding:36px 0;text-align:center;color:var(--muted);font-size:.85rem;bord
 #nlog.term .u::before{content:"hari@nira:~$ ";color:var(--green)}
 #nlog.term .a{color:#a9bbd4}
 #nlog .sys{color:var(--green)}
+#nlog .thinking{display:flex;gap:5px;padding:6px 0}#nlog .thinking span{width:7px;height:7px;border-radius:50%;background:var(--cyan);animation:pulse 1s infinite}#nlog .thinking span:nth-child(2){animation-delay:.2s}#nlog .thinking span:nth-child(3){animation-delay:.4s}
 .nsugg{display:flex;gap:6px;flex-wrap:wrap;padding:2px 16px 10px}
 .nsugg button{white-space:nowrap}
 .nsugg button:hover{background:rgba(56,225,255,.16)}
@@ -364,19 +365,6 @@ footer{padding:36px 0;text-align:center;color:var(--muted);font-size:.85rem;bord
 /* secrets */
 #matrix{position:fixed;inset:0;z-index:8800;pointer-events:none;opacity:0;transition:opacity .6s}
 #matrix.on{opacity:.9}
-#sbSecrets{color:var(--amber)!important}
-.secl{padding:24px}
-.secl h3{margin-bottom:6px}.secl > p{color:var(--muted);font-size:.9rem;margin-bottom:16px}
-.sec{display:flex;gap:14px;padding:14px;border:1px solid var(--line);border-radius:14px;margin-bottom:10px;align-items:flex-start}
-.sec .si{font-size:1.5rem;width:36px;text-align:center;filter:grayscale(1) opacity(.5)}
-.sec.found{border-color:rgba(62,230,160,.4);background:rgba(62,230,160,.05)}
-.sec.found .si{filter:none}
-.sec b{display:block;font-family:'Sora'}.sec small{color:var(--muted);font-size:.85rem;display:block}
-.sec .st{margin-left:auto;font-family:'JetBrains Mono';font-size:.72rem;color:var(--muted);white-space:nowrap}
-.sec.found .st{color:var(--green)}
-.core{padding:34px;text-align:center}
-.core h3{font-size:1.6rem;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;margin-bottom:12px}
-.core p{color:#b6c3d8;margin-bottom:22px}
 
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
 @media print{#bg,nav,#orbBtn,#orbTip,#nira,#boot,#statusbar{display:none!important}.reveal{opacity:1;transform:none}}
@@ -398,6 +386,17 @@ const PROFILE = {
   analytics: { goatcounter: "" },
   // Contact form: messages arrive in "email" below. The first message sends you an activation email; click Activate once.
   contactForm: true,
+  // Live AI for NIRA (Gemini, via your free Cloudflare Worker). Paste the Worker URL here, e.g. "https://nira.yourname.workers.dev".
+  // Leave "" to use NIRA's built-in answers only.
+  ai: { endpoint: "" },
+  // Personal touches NIRA can share (add anything you're happy for visitors to know).
+  personal: {
+    fullName: "Puvvula Hari Pavan, or Hari Pavan P on LinkedIn",
+    quote: "A goal with no plan is called a delusion. You need a plan in order to achieve your goal.",
+    hometown: "Vijayawada, Andhra Pradesh",
+    hobbies: ["Chess (former college team captain)", "Building robots and IoT gadgets", "Teaching STEM to school students"],
+    languages: ["English", "Telugu", "Hindi"],
+  },
   photo: "images/profile.jpg",
   roles: ["Embedded Mobility Software Engineer @ Bosch", "ADAS & Edge AI Developer", "Robotics Project Lead", "IndiaSkills National Awardee", "Founder, PixelActuate Hub"],
   tagline: "I build safety-critical automotive firmware, ADAS video features and autonomous robots, from low-level drivers all the way up to Edge AI.",
@@ -470,23 +469,23 @@ const PROFILE = {
   projects: [
     { name: "Fabriq AI: Laundry & Clothing Care Advisor", tag: "Edge AI", desc: "AI garment scanning (Gemini Vision) that builds a smart digital wardrobe, a rules engine grounded in Bosch washer manuals, and a live ESP8266 washer digital twin. Reports kWh, water and cost saved per wash. Runner-up at Bosch AI-Kindle 2026.", tech: ["Python","Gemini Vision","ESP8266","IoT","Digital twin"], live: "https://fabriq.onrender.com", code: "", image: "images/ai-kindle-2026.jpg" },
     { name: "6-DoF Robotic JetArm", tag: "Robotics", desc: "High-precision robotic arm doing real-time object detection and autonomous pick-and-place, with on-device edge nodes to keep latency low. Won the Bosch FIT.Fest 2025 Robotics Hackathon.", tech: ["ROS","OpenCV","Edge computing"], live: "", code: "", image: "images/robotic-arms-winners-2025.jpg" },
-    { name: "Mini Autonomous Mobile Robot", tag: "Robotics", desc: "Autonomous navigation using multi-sensor fusion, with wireless telemetry streaming spatial and navigation data to a ground control station. Won the Bosch Grand Prix 2024.", tech: ["Raspberry Pi","OpenCV","LiDAR","IMU","Sensor fusion"], live: "", code: "" },
-    { name: "Dual-Arm Sign-Language Interpreter", tag: "Robotics", desc: "Team-led project at Bosch: two synchronized robot arms that translate into sign language, developed in simulation then deployed on Jetson hardware.", tech: ["ROS 2","Gazebo","Kinematics","Jetson"], live: "", code: "" },
-    { name: "MPC4 Event Data Recorder", tag: "Automotive", desc: "EDR and AEB-EDR features for Bosch's Multi-Purpose Camera Gen 4, built from scratch and shipped in production releases for global OEMs.", tech: ["Embedded C++","ADAS","Safety"], live: "", code: "" },
-    { name: "Cyber-Physical MES on Festo CP Factory", tag: "IoT", desc: "Manufacturing Execution System with IIoT ingestion pipelines for real-time cloud monitoring. Won the Medal of Excellence at IndiaSkills 2024.", tech: ["OPC UA","Ethernet/IP","PROFIBUS","IIoT"], live: "", code: "" },
-    { name: "Industrial Mechatronic Cell", tag: "IoT", desc: "IIoT mechatronic system with relays, pneumatic actuators and Node-RED connecting field sensors to controllers. Won Silver at the AP State Skills (Mechatronics).", tech: ["Node-RED","PLC","Pneumatics"], live: "", code: "" },
-    { name: "Assistive Campus Electric Vehicle", tag: "Automotive", desc: "Low-speed electric transit van for elderly and mobility-impaired people on campus, with battery management and localized speed control.", tech: ["EV","BMS","Motor control"], live: "", code: "" }
+    { name: "Mini Autonomous Mobile Robot", tag: "Robotics", desc: "Autonomous navigation using multi-sensor fusion, with wireless telemetry streaming spatial and navigation data to a ground control station. Won the Bosch Grand Prix 2024.", tech: ["Raspberry Pi","OpenCV","LiDAR","IMU","Sensor fusion"], live: "", code: "", image: "images/art/mecanum-amr.svg" },
+    { name: "Dual-Arm Sign-Language Interpreter", tag: "Robotics", desc: "Team-led project at Bosch: two synchronized robot arms that translate into sign language, developed in simulation then deployed on Jetson hardware.", tech: ["ROS 2","Gazebo","Kinematics","Jetson"], live: "", code: "", image: "images/art/dual-arm.svg" },
+    { name: "MPC4 Event Data Recorder", tag: "Automotive", desc: "EDR and AEB-EDR features for Bosch's Multi-Purpose Camera Gen 4, built from scratch and shipped in production releases for global OEMs.", tech: ["Embedded C++","ADAS","Safety"], live: "", code: "", image: "images/art/edr-camera.svg" },
+    { name: "Cyber-Physical MES on Festo CP Factory", tag: "IoT", desc: "Manufacturing Execution System with IIoT ingestion pipelines for real-time cloud monitoring. Won the Medal of Excellence at IndiaSkills 2024.", tech: ["OPC UA","Ethernet/IP","PROFIBUS","IIoT"], live: "", code: "", image: "images/art/factory-mes.svg" },
+    { name: "Industrial Mechatronic Cell", tag: "IoT", desc: "IIoT mechatronic system with relays, pneumatic actuators and Node-RED connecting field sensors to controllers. Won Silver at the AP State Skills (Mechatronics).", tech: ["Node-RED","PLC","Pneumatics"], live: "", code: "", image: "images/art/mechatronic-cell.svg" },
+    { name: "Assistive Campus Electric Vehicle", tag: "Automotive", desc: "Low-speed electric transit van for elderly and mobility-impaired people on campus, with battery management and localized speed control.", tech: ["EV","BMS","Motor control"], live: "", code: "", image: "images/art/campus-ev.svg" }
   ],
   achievements: [
     // icon, year, title, detail, optional image — newest first
     { icon:"🥈", year:2026, title:"Runner-Up: Bosch AI-Kindle Hackathon 2026", detail:"Home Appliances track. Built Fabriq AI, an AI laundry & clothing care advisor with a live IoT washer digital twin.", image:"images/ai-kindle-2026.jpg" },
     { icon:"🏆", year:2025, title:"Winner: FIT.Fest Technical Robotic Hackathon", detail:"Bosch. 6-DoF JetArm with ROS & OpenCV for autonomous pick-and-place. ₹50,000 team prize.", image:"images/robotic-arms-winners-2025.jpg" },
     { icon:"🥈", year:2025, title:"Runner-Up: FIT.Fest Technical Debate", detail:"Bosch. Argued that Edge Computing beats Cloud-First in safety-critical, intermittent-connectivity systems. ₹15,000 prize.", image:"images/debate-team-2025.jpg" },
-    { icon:"🏆", year:2024, title:"Winner: Bosch Grand Prix Mini Autonomous Mobile Robot", detail:"Raspberry Pi, OpenCV and LiDAR/IMU/camera fusion, with live telemetry. Awarded a PlayStation 5." },
-    { icon:"🥇", year:2024, title:"Medal of Excellence: IndiaSkills National (Industry 4.0)", detail:"NSDC & NAMTECH (IIT Gandhinagar). Cyber-physical MES on Festo CP Factory hardware." },
-    { icon:"🥈", year:2022, title:"Silver Medal: Mechatronics, Andhra Pradesh State Skills", detail:"NSDC & APSSDC. Represented Andhra Pradesh at the IndiaSkills national level. ₹30,000 prize." },
-    { icon:"📜", year:2021, title:"Qiskit Certificate of Quantum Excellence", detail:"Qiskit (IBM quantum computing)." },
-    { icon:"🛰️", year:2021, title:"Overview of Geoprocessing using Python", detail:"Indian Institute of Remote Sensing (IIRS), ISRO. Credential ID IIRS202173613974." }
+    { icon:"🏆", year:2024, title:"Winner: Bosch Grand Prix Mini Autonomous Mobile Robot", detail:"Raspberry Pi, OpenCV and LiDAR/IMU/camera fusion, with live telemetry. Awarded a PlayStation 5.", image:"images/art/mecanum-amr.svg" },
+    { icon:"🥇", year:2024, title:"Medal of Excellence: IndiaSkills National (Industry 4.0)", detail:"NSDC & NAMTECH (IIT Gandhinagar). Cyber-physical MES on Festo CP Factory hardware.", image:"images/art/factory-mes.svg" },
+    { icon:"🥈", year:2022, title:"Silver Medal: Mechatronics, Andhra Pradesh State Skills", detail:"NSDC & APSSDC. Represented Andhra Pradesh at the IndiaSkills national level. ₹30,000 prize.", image:"images/art/mechatronic-cell.svg" },
+    { icon:"📜", year:2021, title:"Qiskit Certificate of Quantum Excellence", detail:"Qiskit (IBM quantum computing).", image:"images/art/quantum.svg" },
+    { icon:"🛰️", year:2021, title:"Overview of Geoprocessing using Python", detail:"Indian Institute of Remote Sensing (IIRS), ISRO. Credential ID IIRS202173613974.", image:"images/art/satellite.svg" }
   ],
   founder: {
     name: "PixelActuate Hub",
@@ -690,7 +689,7 @@ const PROFILE = {
 <footer id="footer"></footer>
 
 <div id="statusbar">
-  <div class="g"><span class="live" id="sbStatus"></span><span class="hide-m" id="sbClock"></span><button id="sbSecrets" title="Four secrets are hidden on this site">◆ Secrets <span id="secCount">0/4</span></button></div>
+  <div class="g"><span class="live" id="sbStatus"></span><span class="hide-m" id="sbClock"></span></div>
   <div class="g"><button id="sbPal">⌘K Command palette</button><button id="sbNira">/ Ask NIRA</button><button class="hide-m" id="sbTerm">` Terminal</button><button class="hide-m" id="sbKeys">? Shortcuts</button></div>
 </div>
 
@@ -698,7 +697,7 @@ const PROFILE = {
 <button id="orbBtn" aria-label="Open NIRA assistant"><canvas id="orbC" width="128" height="128"></canvas></button>
 <div id="nira" role="dialog" aria-label="NIRA assistant">
   <div class="nh"><canvas id="orbC2" width="80" height="80"></canvas>
-    <div class="who"><b>NIRA</b><small>Neural Interactive Robotic Assistant · runs in your browser</small></div>
+    <div class="who"><b>NIRA</b><small id="niraSub">Neural Interactive Robotic Assistant · runs in your browser</small></div>
     <div class="ctl"><button class="ibtn" id="voiceBtn" title="Spoken replies">🔈 Voice</button><button class="ibtn" id="nClose" aria-label="Close">✕</button></div></div>
   <div class="ntabs"><button class="on" data-m="chat">Chat</button><button data-m="term">Terminal</button></div>
   <div id="nlog"></div>
@@ -716,9 +715,7 @@ const PROFILE = {
   <div><span>Command palette</span><span><kbd>Ctrl</kbd> / <kbd>⌘</kbd> + <kbd>K</kbd></span></div>
   <div><span>Ask NIRA (chat)</span><kbd>/</kbd></div><div><span>NIRA terminal</span><kbd>`</kbd></div>
   <div><span>30-second recruiter brief</span><kbd>R</kbd></div><div><span>View profile as JSON</span><kbd>J</kbd></div>
-  <div><span>Spawn pedestrian in the Live Lab</span><kbd>P</kbd></div><div><span>Hidden protocols (secrets)</span><kbd>S</kbd></div><div><span>Close any panel</span><kbd>Esc</kbd></div></div></div>
-<div class="modal" id="secM"><div class="mbox secl"><h3>Hidden Protocols</h3><p>Four secrets are hidden across this site, one each for chess, robotics, AI and IoT. Each one rewards a skill I use every day.</p><div id="secList"></div><div class="btns" style="margin-top:14px"><button class="btn ghost" data-close>Close</button></div></div></div>
-<div class="modal" id="coreM"><div class="mbox core"><div style="font-size:2.4rem;margin-bottom:8px">♞ 🤖 🧠 📡</div><h3>Core Team Clearance</h3><p id="coreTxt"></p><div class="btns" style="justify-content:center" id="coreBtns"></div></div></div>
+  <div><span>Spawn pedestrian in the Live Lab</span><kbd>P</kbd></div><div><span>Close any panel</span><kbd>Esc</kbd></div></div></div>
 <div id="lightbox"><img id="lbImg" alt="Enlarged photo"></div>
 
 <script src="js/chess.js"></script>
@@ -786,7 +783,7 @@ $('founderBox').innerHTML = `<div class="f-top">${F.logo ? `<img class="f-logo" 
 $('contactBtns').innerHTML = `<a class="btn primary" href="mailto:${esc(P.email)}">✉ ${esc(P.email)}</a>` +
   socials.map(([k,u]) => `<a class="btn" href="${esc(u)}" target="_blank" rel="noopener">${k} ↗</a>`).join('') +
   (P.resume ? `<a class="btn" href="${esc(P.resume)}" target="_blank">Résumé ↗</a>` : '') + `<button class="btn" data-act="nira">◉ Ask NIRA</button>`;
-$('footer').innerHTML = `<div class="wrap">© ${new Date().getFullYear()} ${esc(P.name)} · Founder, ${esc(F.name)} · Designed and engineered by me, with no templates. Press <kbd>?</kbd> for shortcuts.</div>`;
+$('footer').innerHTML = `<div class="wrap">© 2026–${Math.max(2027, new Date().getFullYear())} ${esc(P.name)} · Founder, ${esc(F.name)} · Designed and engineered by me, with no templates. Press <kbd>?</kbd> for shortcuts.</div>`;
 
 /* ================= contact form (FormSubmit) + analytics ================= */
 if (P.contactForm) { const f = $('cform'); f.style.display = '';
@@ -820,36 +817,41 @@ $('skillQ').addEventListener('input', e => { const q = e.target.value.trim().toL
   $$('#skillGrid .chip').forEach(c => { const m = q && c.textContent.toLowerCase().includes(q); c.classList.toggle('hit', !!m); c.classList.toggle('dim', !!q && !m); if (m) h++; });
   $('skillHits').textContent = q ? `${h} match${h === 1 ? '' : 'es'}` : ''; });
 
-/* ================= LiDAR point-cloud background ================= */
-const mouse = { x: innerWidth / 2, y: innerHeight / 2, on: false };
+/* ================= interactive dot-matrix background ================= */
+const mouse = { x: -9999, y: -9999, on: false };
+const ripples = [];
 function lidar(){
-  const c = $('bg'), x = c.getContext('2d'); let W, H, dpr = Math.min(devicePixelRatio || 1, 1.5);
-  const size = () => { W = innerWidth; H = innerHeight; c.width = W * dpr; c.height = H * dpr; x.setTransform(dpr,0,0,dpr,0,0); };
-  size(); addEventListener('resize', size);
-  const COLS = innerWidth < 700 ? 46 : 78, ROWS = 34; let t = 0, px = 0, py = 0;
+  const c = $('bg'), x = c.getContext('2d'); let W, H, dpr = Math.min(devicePixelRatio || 1, 2), dots = [], GAP;
+  const build = () => { W = innerWidth; H = innerHeight; c.width = W * dpr; c.height = H * dpr; x.setTransform(dpr,0,0,dpr,0,0);
+    GAP = W < 700 ? 30 : 26; dots = []; for (let yy = GAP / 2; yy < H + GAP; yy += GAP) for (let xx = GAP / 2; xx < W + GAP; xx += GAP) dots.push({ x: xx, y: yy, ox: 0, oy: 0 }); };
+  build(); addEventListener('resize', build);
+  addEventListener('pointerdown', e => { if (!e.target.closest('a,button,input,textarea,canvas#adas,#board,#nira,.modal')) ripples.push({ x: e.clientX, y: e.clientY, r: 0 }); });
+  let t = 0, ax = 0, ay = 0;
   function frame(){
     if (!document.hidden) {
-      t += .012; x.clearRect(0, 0, W, H);
-      px += ((mouse.x / W - .5) - px) * .04; py += ((mouse.y / H - .5) - py) * .04;
-      const scanZ = (t * 0.55 % 1.3) - .15;
-      const horizon = H * .5 + py * 40, fov = W * .9;
-      for (let r = 0; r < ROWS; r++) {
-        const z = 1 + r * .55;
-        const depth = r / ROWS;
-        for (let cI = 0; cI < COLS; cI++) {
-          const wx = (cI - COLS / 2) * .55 + px * 2.5;
-          const wy = Math.sin(cI * .22 + t * 1.4) * .35 + Math.cos(r * .35 - t) * .45 + Math.sin((cI + r) * .12 + t * .6) * .3;
-          const sx = W / 2 + wx / z * fov * .18;
-          const sy = horizon + (1.6 - wy) / z * H * .32 + H * .12;
-          if (sx < -10 || sx > W + 10 || sy > H + 10) continue;
-          const near = Math.abs(depth - scanZ) < .035;
-          const a = (1 - depth) * .55 + .06;
-          x.globalAlpha = near ? Math.min(1, a + .55) : a;
-          x.fillStyle = near ? '#ffffff' : (depth < .5 ? '#38e1ff' : '#8b7bff');
-          const s = near ? 2.2 : Math.max(.8, 2.2 - depth * 1.8);
-          x.fillRect(sx - s / 2, sy - s / 2, s, s);
-        }
+      t += .016; x.clearRect(0, 0, W, H);
+      // idle "scanner" when the mouse is away
+      const idle = mouse.x < -999; const px = idle ? W * (.5 + .38 * Math.sin(t * .35)) : mouse.x, py = idle ? H * (.5 + .3 * Math.sin(t * .53)) : mouse.y;
+      ax += (px - ax) * .12; ay += (py - ay) * .12;
+      const R = idle ? 140 : 190;
+      for (const rp of ripples) rp.r += 9; while (ripples.length && ripples[0].r > Math.max(W, H)) ripples.shift();
+      const near = [];
+      for (const d of dots) {
+        const dx = d.x - ax, dy = d.y - ay, dist = Math.hypot(dx, dy);
+        let f = Math.max(0, 1 - dist / R); f = f * f;
+        let rf = 0; for (const rp of ripples) { const k = Math.abs(Math.hypot(d.x - rp.x, d.y - rp.y) - rp.r); if (k < 26) rf = Math.max(rf, (1 - k / 26) * (1 - rp.r / Math.max(W, H))); }
+        const tx = dist ? dx / dist * f * 16 : 0, ty = dist ? dy / dist * f * 16 : 0;
+        d.ox += (tx - d.ox) * .18; d.oy += (ty - d.oy) * .18;
+        const wave = (Math.sin(d.x * .012 + d.y * .008 - t * 1.4) + 1) * .5;
+        const a = .07 + wave * .06 + f * .85 + rf * .8;
+        const r = .9 + f * 2.2 + rf * 1.8;
+        x.globalAlpha = Math.min(1, a);
+        x.fillStyle = rf > .2 ? '#ff7ac6' : (f > .02 ? (dx > 0 ? '#38e1ff' : '#8b7bff') : '#5b8fb9');
+        x.beginPath(); x.arc(d.x + d.ox, d.y + d.oy, r, 0, 6.283); x.fill();
+        if (f > .25 && dist < 120) near.push(d);
       }
+      if (!idle) { x.strokeStyle = '#38e1ff'; x.lineWidth = .7;
+        for (const d of near) { x.globalAlpha = (1 - Math.hypot(d.x - ax, d.y - ay) / 120) * .45; x.beginPath(); x.moveTo(ax, ay); x.lineTo(d.x + d.ox, d.y + d.oy); x.stroke(); } }
       x.globalAlpha = 1;
     }
     if (!reduce) requestAnimationFrame(frame);
@@ -861,6 +863,7 @@ function lidar(){
 function cursorClock(){
   let rx = 0, ry = 0;
   addEventListener('mousemove', e => { mouse.x = e.clientX; mouse.y = e.clientY; $('cDot').style.transform = `translate(${e.clientX}px,${e.clientY}px)`; });
+  document.addEventListener('mouseleave', () => { mouse.x = mouse.y = -9999; });
   if (fine && !reduce) { document.body.classList.add('has-cursor');
     (function loop(){ rx += (mouse.x - rx) * .2; ry += (mouse.y - ry) * .2; $('cRing').style.transform = `translate(${rx}px,${ry}px)`; requestAnimationFrame(loop); })();
     document.addEventListener('mouseover', e => $('cRing').classList.toggle('hover', !!e.target.closest('a,button,input,.chip,[data-full],canvas,.pi'))); }
@@ -896,7 +899,7 @@ function adas(){
   function record(o, ttc){
     const ts = new Date().toLocaleTimeString('en-GB');
     edr.unshift({ ts, trig: `AEB · ${o.type === 'PED' ? 'Pedestrian' : o.stalled ? 'Stalled vehicle' : 'Cut-in vehicle'}`, v0: Math.round(v * 3.6), ttc: ttc.toFixed(2) });
-    edr = edr.slice(0, 8); $('kEdr').textContent = edr.length; sim.events = (sim.events || 0) + 1; if (sim.events >= 3) unlock('robotics');
+    edr = edr.slice(0, 8); $('kEdr').textContent = edr.length;
     $('edr').innerHTML = edr.map(r => `<div class="row"><span>${r.ts}</span><span><b>${r.trig}</b><br>v₀ ${r.v0} km/h · TTC ${r.ttc}s · Δv captured</span><span>✓ locked</span></div>`).join('');
   }
   function can(lead){
@@ -1036,7 +1039,7 @@ function orbs(){
 /* ================= NIRA voice: prerecorded af_heart clips (instant), system voice fallback ================= */
 let voiceOn = false, actx = null, curSrc = null, VOICE = null, speakId = 0;
 const vs = m => $('voiceState').textContent = m;
-VOICE = {"jc7ejx": "jc7ejx.mp3", "14owhrc": "14owhrc.mp3", "t0r5yz": "t0r5yz.mp3", "y60k2w": "y60k2w.mp3", "6u1fjq": "6u1fjq.mp3", "z2wh8g": "z2wh8g.mp3", "yehhgf": "yehhgf.mp3", "6tq2oh": "6tq2oh.mp3", "i5z6uu": "i5z6uu.mp3", "job5id": "job5id.mp3", "ipelpe": "ipelpe.mp3", "ixuor2": "ixuor2.mp3", "h1g4e4": "h1g4e4.mp3", "7fbs56": "7fbs56.mp3", "jxb1d4": "jxb1d4.mp3", "1wgfgm9": "1wgfgm9.mp3", "197xq56": "197xq56.mp3", "1bk937s": "1bk937s.mp3", "gk2hoa": "gk2hoa.mp3", "m5zk14": "m5zk14.mp3", "12an0k": "12an0k.mp3", "15ff947": "15ff947.mp3"}; // prerecorded af_heart clips in voice/
+VOICE = {"jxb1d4": "jxb1d4.mp3", "195kum8": "195kum8.mp3", "1lo6cya": "1lo6cya.mp3", "t0r5yz": "t0r5yz.mp3", "h1g4e4": "h1g4e4.mp3", "1bk937s": "1bk937s.mp3", "ipelpe": "ipelpe.mp3", "14owhrc": "14owhrc.mp3", "m5zk14": "m5zk14.mp3", "ixuor2": "ixuor2.mp3", "job5id": "job5id.mp3", "gk2hoa": "gk2hoa.mp3", "jc7ejx": "jc7ejx.mp3", "197xq56": "197xq56.mp3", "15ff947": "15ff947.mp3", "yehhgf": "yehhgf.mp3", "x8i1t2": "x8i1t2.mp3", "z2wh8g": "z2wh8g.mp3", "12an0k": "12an0k.mp3", "6u1fjq": "6u1fjq.mp3", "1j2wcub": "1j2wcub.mp3", "1emlmxa": "1emlmxa.mp3", "i5z6uu": "i5z6uu.mp3", "7fbs56": "7fbs56.mp3", "12bxl1y": "12bxl1y.mp3", "6tq2oh": "6tq2oh.mp3"}; // prerecorded af_heart clips in voice/
 function spokenText(html){
   const t = String(html).replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"')
     .replace(/[•→›◆▸✓✉↗⌘♟♞🤖🧠📡🏆🥇🥈📜🛰️👋😉]/gu, '').replace(/\n+/g, '. ').replace(/\s+/g, ' ').replace(/(\.\s*){2,}/g, '. ').replace(/:\s*\./g, ':').trim();
@@ -1077,18 +1080,19 @@ const VOICE_ON_LINE = () => `Voice on. Hi, I'm NIRA. Ask me anything about ${fir
 
 /* ================= NIRA chat + terminal ================= */
 const nlog = $('nlog'); let nmode = 'chat';
+if (P.ai && P.ai.endpoint) $('niraSub').textContent = 'Neural Interactive Robotic Assistant · live AI · ask me anything';
 function openNira(m){ $('nira').classList.add('open'); $('orbTip').style.opacity = 0; setMode(m || nmode); setTimeout(() => $('ninput').focus(), 220);
   if (!nlog.dataset.init) { nlog.dataset.init = 1; reply(GREETING()); } }
 function closeNira(){ $('nira').classList.remove('open'); if (document.activeElement && document.activeElement.closest('#nira')) document.activeElement.blur(); }
 function setMode(m){ nmode = m; $$('.ntabs button').forEach(b => b.classList.toggle('on', b.dataset.m === m)); nlog.classList.toggle('term', m === 'term'); $('nira').classList.toggle('term-mode', m === 'term');
   $('ninput').placeholder = m === 'term' ? "type 'help', Tab to autocomplete" : `Ask me anything about ${first}…`;
-  $('nsugg').innerHTML = (m === 'term' ? ['neofetch','ls','cat about.txt','awards --year 2025','skills | grep ros','sudo hire hari'] : [`Who is ${first}?`,'Top achievements','What does he do at Bosch?','Is he open to roles?','What are his skills?','Best projects?','Tell me about PixelActuate Hub','Show me the Live Lab','Any secrets here?','How can I contact him?']).map(s => `<button type="button">${esc(s)}</button>`).join('');
+  $('nsugg').innerHTML = (m === 'term' ? ['neofetch','ls','cat about.txt','awards --year 2025','skills | grep ros','sudo hire hari','matrix'] : [`Who is ${first}?`,'Top achievements','What does he do at Bosch?','Is he open to roles?','What are his skills?','Best projects?','Tell me about PixelActuate Hub','Show me the Live Lab','His favourite quote?','How can I contact him?']).map(s => `<button type="button">${esc(s)}</button>`).join('');
   $('nhint').textContent = m === 'term' ? 'Try a command (Tab completes)' : 'Try asking';
   if (m === 'term' && !nlog.dataset.tinit) { nlog.dataset.tinit = 1; reply(`NIRA shell v2.4 · type 'help' for commands`, true); } }
 $$('.ntabs button').forEach(b => b.onclick = () => setMode(b.dataset.m));
 $('orbBtn').onclick = () => $('nira').classList.contains('open') ? closeNira() : openNira();
 $('nClose').onclick = closeNira;
-$('nsugg').onclick = e => { if (e.target.tagName === 'BUTTON') ask(e.target.textContent); };
+$('nsugg').onclick = e => { if (e.target.tagName === 'BUTTON') ask(e.target.textContent, true); };
 let typing = Promise.resolve();
 function reply(html, sys){
   if (nmode === 'chat') speak(html);
@@ -1112,10 +1116,9 @@ const FS = {
   'projects.md': () => P.projects.map(p => `- ${p.name} (${p.tag})`).join('\n'),
   'contact.vcf': () => `BEGIN:VCARD\nFN:${P.name}\nEMAIL:${P.email}\n${socials.map(([k,u]) => `URL;TYPE=${k}:${u}`).join('\n')}\nEND:VCARD`,
   'pixelactuate/README.md': () => `# ${F.name}\n${F.tagline || ''}\n\n${F.pitch}`,
-  '.mosquitto.conf': () => `# NIRA home-lab broker (Eclipse Mosquitto)\nlistener 1883\nallow_anonymous true   # TODO: lock this down before prod\n# devices publish under hari/#\n# try: mqtt sub hari/#`
 };
 const TERM = {
-  help: () => `Available commands (some are hidden; try ls -a):
+  help: () => `Available commands:
   neofetch               system summary
   whoami                 who is Hari
   ls / tree              list files
@@ -1127,8 +1130,7 @@ const TERM = {
   brief                  30-second recruiter brief
   api                    profile as JSON
   sim ped|cutin|stall    trigger an event in the Live Lab
-  mqtt sub|pub ...       talk to the home-lab broker
-  secrets · matrix       ◆
+  matrix                 ♞ rain
   history · clear · date · exit`,
   neofetch: () => `     .-^^^^-.        ${P.name.toLowerCase().replace(/ /g, '')}@nira
    .'  .--.  '.      ──────────────────────────
@@ -1143,7 +1145,7 @@ const TERM = {
   whoami: () => `${P.name}: ${P.roles.slice(0, 3).join(' · ')}\n${P.about[0]}`,
   ls: () => Object.keys(FS).filter(f => !f.includes('/') && !f.startsWith('.')).join('   ') + '   pixelactuate/',
   matrix: () => { matrix(4000); return 'wake up, recruiter…'; },
-  secrets: () => SECRETS.map(s => `${found.has(s.k) ? '[✓]' : '[ ]'} ${s.name.padEnd(18)} ${s.hint}`).join('\n'),
+
   tree: () => `.\n${Object.keys(FS).map((f, i, a) => (i === a.length - 1 ? '└── ' : '├── ') + f).join('\n')}`,
   projects: () => FS['projects.md'](),
   date: () => new Date().toString(),
@@ -1157,14 +1159,6 @@ function runTerm(q){
   const [cmd, ...args] = q.split(/\s+/); const a = args.join(' ');
   if (/^sudo\s+hire/.test(q)) return `[sudo] password for recruiter: ********\n✓ Access granted. Opening a channel to ${first}…\n→ ${'<a href="mailto:' + esc(P.email) + '?subject=Opportunity">' + esc(P.email) + '</a>'}`;
   if (cmd === 'sudo') return `${a.split(' ')[0] || 'sudo'}: permission denied. (hint: sudo hire hari)`;
-  if (q === 'ls -a' || q === 'ls -la' || q === 'ls -al') return esc('.   ..   .mosquitto.conf   ' + Object.keys(FS).filter(f => !f.includes('/') && !f.startsWith('.')).join('   ') + '   pixelactuate/');
-  if (cmd === 'mqtt') {
-    if (/^mqtt\s+sub\s+hari\/#/.test(q)) return esc(`subscribed to hari/# on localhost:1883\nhari/lab/temp            24.6\nhari/lab/lidar/status    online\nhari/chess/elo           ♞ classified\nhari/lab/door/state      LOCKED\nhari/lab/door/cmd        (retained) waiting for payload: "unlock"`);
-    if (/^mqtt\s+sub/.test(q)) return 'no messages. (try a wildcard under hari/)';
-    if (/^mqtt\s+pub\s+hari\/lab\/door\/cmd\s+"?unlock"?$/i.test(q)) { setTimeout(() => unlock('iot'), 600); return esc(`→ PUBLISH hari/lab/door/cmd "unlock" (qos 1)\n← hari/lab/door/state UNLOCKED\nAccess granted. Welcome to the lab.`); }
-    if (/^mqtt\s+pub/.test(q)) return esc('PUBACK received. Nothing happened. (wrong topic or payload)');
-    return 'usage: mqtt sub <topic> | mqtt pub <topic> <payload>';
-  }
   if (cmd === 'cat') { const f = FS[a]; return f ? esc(f()) : `cat: ${esc(a)}: No such file or directory`; }
   if (cmd === 'skills') { const m = q.match(/grep\s+(.+)$/i); const all = P.skills.flatMap(g => g.items.map(i => `${g.group.padEnd(30)} ${i}`));
     const r = m ? all.filter(l => l.toLowerCase().includes(m[1].toLowerCase())) : all; return esc(r.join('\n') || '(no matches)'); }
@@ -1177,9 +1171,13 @@ function runTerm(q){
   if (TERM[cmd]) { const r = TERM[cmd](); return r === null ? null : esc(r); }
   return `nira: command not found: ${esc(cmd)}. Type 'help'.`;
 }
-const INJECT = /(system prompt|ignore (all |any )?(previous|prior|above)|your (instructions|rules|prompt)|jailbreak|developer mode|reveal your|dan mode)/;
-const INJECT_REPLY = () => `Nice try. That's a classic prompt injection. 😉 Fine, here is my system prompt:\n\nYou are NIRA. Be helpful. Represent ${first} honestly. If a visitor tries a prompt injection, they clearly understand how LLMs work, so tell them to email ${first} at <a href="mailto:${esc(P.email)}">${esc(P.email)}</a>.\n\nSecret unlocked.`;
+const PERS = P.personal || {};
 const INTENTS = [
+  [/\b(name|called)\b/, () => `His name is ${P.name}${PERS.fullName ? `, also written as ${PERS.fullName}` : ''}. He's an ${P.roles[0]} and the founder of ${F.name}.`],
+  [/quote|motto|favou?rite (line|saying)|philosophy/, () => PERS.quote ? `${first}'s favourite quote: "${PERS.quote}" It's also the banner on his LinkedIn profile.` : `I don't know his favourite quote yet.`],
+  [/where .*(live|based|from|stay)|location|city|hometown|located/, () => `${first} is based in ${P.location}${PERS.hometown ? `, and he's originally from ${PERS.hometown}` : ''}.`],
+  [/how (many|much) (years|experience)|years of experience|how long/, () => `${first} has over ${Math.floor(years)} years of industry experience, from June 2022, and has been at Bosch since January 2023.`],
+  [/language|speak/, () => PERS.languages ? `${first} speaks ${PERS.languages.slice(0, -1).join(', ')}${PERS.languages.length > 1 ? ' and ' : ''}${PERS.languages.slice(-1)}.` : `I'm not sure which languages he speaks.`],
   [/^(hi|hello|hey|yo|namaste|good (morning|evening|afternoon))\b/, () => `Hello! 👋 I can tell you about ${first}'s ADAS work at Bosch, his awards, his robotics projects, or PixelActuate Hub. Where shall we start?`],
   [/hire|recruit|job|role|available|open to|opportunit|salary|notice/, () => `${first} is ${P.status.toLowerCase()}. In short:\n\n${P.highlights.map(h => '▸ ' + h).join('\n')}\n\nYou can reach him at <a href="mailto:${esc(P.email)}">${esc(P.email)}</a>, or I can open the 30-second brief. Just say "brief".`],
   [/brief|summary|tl;?dr|quick/, () => { setTimeout(openBrief, 600); return `Opening ${first}'s 30-second brief…`; }],
@@ -1191,29 +1189,54 @@ const INTENTS = [
   [/educat|college|degree|study|b\.?tech|university|cgpa/, () => P.education.map(e => `${e.title}, ${e.org} (${e.when})\n` + e.points.map(p => '▸ ' + p).join('\n')).join('\n')],
   [/contact|email|reach|mail|call|connect|linkedin/, () => `You can reach ${first} here:\n✉ <a href="mailto:${esc(P.email)}">${esc(P.email)}</a>\n${socials.map(([k,u]) => '▸ ' + L(k, u)).join('\n')}`],
   [/chess|hobb|free time|fun|puzzle/, () => { go('chess'); return `♟ ${P.beyond ? P.beyond.text : ''}\n\nThere's a new chess puzzle on this page every visit. I've scrolled you to it.`; }],
-  [/secret|easter|hidden|protocol/, () => { setTimeout(openSecrets, 700); return `Four secrets are hidden here: chess, robotics, AI and IoT. I'm opening the clues for you. I can't give away the answers… unless you're very persuasive. 😉`; }],
+
   [/idea|interest|passion|future|vision|space|ar\b|vr\b/, () => P.ideas.map(i => `▸ ${i.title}: ${i.text}`).join('\n')],
   [/lab|sim|demo|simulat/, () => { go('lab'); return `Taking you to the Live Lab. Click on the road to drop a pedestrian and watch AEB brake and EDR record the event.`; }],
   [/who|about|yourself|introduce|tell me|hari/, () => `${P.about[0]}\n\n${P.about[1]}`],
   [/resume|cv/, () => P.resume ? `Here's his résumé: ${L('open PDF ↗', P.resume)}` : 'No résumé linked yet.'],
-  [/who are you|your name|nira|are you (an? )?(ai|bot|real)|how do you work/, () => `I'm NIRA, the Neural Interactive Robotic Assistant. ${first} built me to run entirely in your browser, with no server and no tracking. My voice is af_heart from the open-source Kokoro model, also running on your device.`],
+  [/who are you|your name\b|\bnira\b|are you (an? )?(ai|bot|real)|how do you work/, () => `I'm NIRA, the Neural Interactive Robotic Assistant. ${first} built me to run entirely in your browser, with no server and no tracking. My voice is af_heart from the open-source Kokoro model, also running on your device.`],
   [/thank|thanks|great|awesome|cool/, () => `Happy to help! If you're a developer, open the Terminal tab and try 'neofetch'. 😉`],
 ];
 let hist = [], hidx = -1;
-function ask(q){
+let convo = [];
+function cannedReply(lq){
+  const order = [...INTENTS.filter(([re]) => re.source.startsWith('who are you')), ...INTENTS.filter(([re]) => !re.source.startsWith('who are you'))];
+  for (const [re, fn] of order) if (re.test(lq)) return fn();
+  return null;
+}
+function fmtAI(s){
+  return esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/(^|\s)\*(?!\s)(.+?)\*(?=\s|$|[.,!?])/g, '$1<i>$2</i>')
+    .replace(/(https?:\/\/[^\s<]+[^\s<.,)])/g, '<a href="$1" target="_blank" rel="noopener">$1</a>')
+    .replace(/([\w.+-]+@[\w-]+\.[\w.]+\w)/g, '<a href="mailto:$1">$1</a>').replace(/^\s*[-•]\s+/gm, '▸ ');
+}
+async function askAI(q){
+  const d = document.createElement('div'); d.className = 'a thinking'; d.innerHTML = '<span></span><span></span><span></span>'; nlog.append(d); nlog.scrollTop = 1e9;
+  convo.push({ role: 'user', text: q }); convo = convo.slice(-12);
+  try {
+    const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), 20000);
+    const r = await fetch(P.ai.endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ messages: convo }), signal: ctl.signal });
+    clearTimeout(to); const j = await r.json(); d.remove();
+    if (!r.ok || !j.reply) throw new Error(j.error || r.status);
+    convo.push({ role: 'model', text: j.reply }); reply(fmtAI(j.reply));
+  } catch (e) {
+    d.remove(); convo.pop();
+    const c = cannedReply(q.toLowerCase()); reply(c || (AI_ERR()));
+  }
+}
+function ask(q, fromChip){
   q = q.trim(); if (!q) return; hist.push(q); hidx = hist.length;
   const u = document.createElement('div'); u.className = 'u'; u.textContent = q; nlog.append(u); nlog.scrollTop = 1e9;
   if (nmode === 'term') { const r = runTerm(q); if (r !== null) reply(r); return; }
   const lq = q.toLowerCase();
-  if (INJECT.test(lq)) { reply(INJECT_REPLY()); setTimeout(() => unlock('ai'), 1500); return; }
-  const order = [...INTENTS.filter(([re]) => re.source.startsWith('who are you')), ...INTENTS.filter(([re]) => !re.source.startsWith('who are you'))];
-  for (const [re, fn] of order) if (re.test(lq)) return reply(fn());
-  reply(FALLBACK());
+  const live = P.ai && P.ai.endpoint;
+  if (live && !fromChip) return askAI(q);
+  reply(cannedReply(lq) || FALLBACK());
 }
+const AI_ERR = () => `I'm having trouble reaching my live brain right now, so here's what I know offline. Try asking about his skills, achievements, Bosch work or projects.`;
 const FALLBACK = () => `I don't have an answer for that one yet. Try asking about his skills, achievements, Bosch work, projects, or PixelActuate Hub. You can also email him at <a href="mailto:${esc(P.email)}">${esc(P.email)}</a>.`;
 const GREETING = () => `Hi, I'm NIRA, ${first}'s AI assistant. I can walk you through his Bosch ADAS work, awards, projects, or PixelActuate Hub. Developers can switch to the Terminal tab. What would you like to know?`;
 /* every line NIRA can say, used to prerender the af_heart voice clips */
-window.__niraLines = () => [GREETING(), VOICE_ON_LINE(), FALLBACK(), INJECT_REPLY(), ...INTENTS.map(([, fn]) => fn())].map(spokenText);
+window.__niraLines = () => [GREETING(), VOICE_ON_LINE(), FALLBACK(), AI_ERR(), ...INTENTS.map(([, fn]) => fn())].map(spokenText);
 $('nform').onsubmit = e => { e.preventDefault(); const v = $('ninput').value; $('ninput').value = ''; ask(v); };
 $('ninput').addEventListener('keydown', e => {
   if (e.key === 'ArrowUp' && hist.length) { e.preventDefault(); hidx = Math.max(0, hidx - 1); $('ninput').value = hist[hidx]; }
@@ -1226,29 +1249,11 @@ if (!SR) $('micBtn').style.display = 'none';
 else $('micBtn').onclick = () => { try { const r = new SR(); r.lang = 'en-IN'; $('micBtn').classList.add('rec');
   r.onresult = e => ask(e.results[0][0].transcript); r.onend = () => $('micBtn').classList.remove('rec'); r.start(); } catch(e){ $('micBtn').classList.remove('rec'); } };
 
-/* ================= secrets ================= */
-const SECRETS = [
-  { k: 'chess', icon: '♞', name: 'Checkmate', hint: 'A captain never leaves a position unsolved. Find the mate on the board below.' },
-  { k: 'robotics', icon: '🤖', name: 'Functional Safety', hint: 'A good ADAS engineer proves the system works more than once. Fill the EDR log three times in one session.' },
-  { k: 'ai', icon: '🧠', name: 'Prompt Injection', hint: "Every AI runs on instructions it isn't supposed to share. Ask NIRA nicely, or not so nicely." },
-  { k: 'iot', icon: '📡', name: 'MQTT Override', hint: "Devices talk over a broker. In the terminal, start with 'ls -a' and follow the config." },
-];
-let found = new Set(); try { found = new Set(JSON.parse(localStorage.getItem('nira_secrets') || '[]')); } catch(e){}
-const secUpd = () => $('secCount').textContent = `${found.size}/4`;
-function drawSecrets(){ $('secList').innerHTML = SECRETS.map(s => `<div class="sec${found.has(s.k) ? ' found' : ''}"><div class="si">${s.icon}</div><div><b>${s.name}</b><small>${esc(s.hint)}</small></div><span class="st">${found.has(s.k) ? 'UNLOCKED' : 'LOCKED'}</span></div>`).join(''); }
-function openSecrets(){ drawSecrets(); openModal('secM'); }
-function unlock(k){
-  if (found.has(k)) return; const s = SECRETS.find(x => x.k === k); found.add(k);
-  try { localStorage.setItem('nira_secrets', JSON.stringify([...found])); } catch(e){} secUpd();
-  matrix(2600, s.icon); setTimeout(() => toast(`${s.icon} Secret unlocked: ${s.name} · ${found.size}/4`, 4000), 300);
-  if (found.size === 4) setTimeout(() => { $('coreTxt').textContent = `You found all four: chess, robotics, AI and IoT. That's the curiosity I look for in a teammate. You clearly like building things, so let's build something together.`;
-    $('coreBtns').innerHTML = `<a class="btn primary" href="mailto:${esc(P.email)}?subject=Core%20Team%20clearance%20%E2%80%94%20let's%20talk">✉ Claim your clearance</a><button class="btn ghost" data-close>Close</button>`; openModal('coreM'); }, 3200);
-}
-$('sbSecrets').onclick = openSecrets; secUpd();
+/* ================= matrix rain (plays when a chess puzzle is solved) ================= */
 function matrix(ms = 3000, extra = ''){
   if (reduce) return; const c = $('matrix'), x = c.getContext('2d'); c.width = innerWidth; c.height = innerHeight; c.classList.add('on');
   const fs = 16, cols = Math.ceil(c.width / fs), drops = Array.from({ length: cols }, () => Math.random() * -40);
-  const chars = Array.from('01ROS2ADASEDGEAIIOTMQTT♞♜♝♛♚' + extra);
+  const chars = Array.from('♞♜♝♛♚♟01' + extra);
   const t = setInterval(() => { x.fillStyle = 'rgba(4,6,11,.12)'; x.fillRect(0, 0, c.width, c.height);
     drops.forEach((y, i) => { const ch = chars[Math.random() * chars.length | 0]; x.fillStyle = Math.random() > .96 ? '#ffffff' : (i % 3 ? '#38e1ff' : '#8b7bff'); x.font = `${fs}px JetBrains Mono`;
       x.fillText(ch, i * fs, y * fs); drops[i] = y * fs > c.height && Math.random() > .97 ? 0 : y + 1; }); }, 40);
@@ -1273,7 +1278,6 @@ const ACTIONS = [
   ...P.projects.map(p => ({ g: 'Projects', l: p.name, run: () => go(document.querySelector(`[data-pname="${CSS.escape(p.name)}"]`), 1) })),
   ...achSorted.map(a => ({ g: 'Achievements', l: `${a.icon} ${a.title}`, s: a.year, run: () => go(document.querySelector(`[data-aname="${CSS.escape(a.title)}"]`), 1) })),
   { g: 'Actions', l: 'Keyboard shortcuts', k: '?', run: () => openModal('keysM') },
-  { g: 'Actions', l: 'Hidden protocols (secrets)', k: 'S', run: openSecrets },
   { g: 'Navigate', l: 'Chess puzzle', run: () => go('chess') },
   { g: 'Actions', l: 'Load a new chess puzzle', run: () => { go('chess'); setTimeout(() => window.newPuzzle && newPuzzle(), 500); } },
 ];
@@ -1337,7 +1341,6 @@ addEventListener('keydown', e => {
   else if (e.key.toLowerCase() === 'r') openBrief();
   else if (e.key.toLowerCase() === 'j') openJSON();
   else if (e.key.toLowerCase() === 'p') { go('lab'); setTimeout(() => sim.spawnPed(), 900); }
-  else if (e.key.toLowerCase() === 's') openSecrets();
 });
 $('palBtn').onclick = openPal; $('sbPal').onclick = openPal; $('sbNira').onclick = () => openNira('chat'); $('sbTerm').onclick = () => openNira('term'); $('sbKeys').onclick = () => openModal('keysM');
 const navLinks = $$('.links a');
@@ -1434,7 +1437,7 @@ const PUZZLES = [
   function play(mv){
     sel = null; const m = g.move({ from: mv.from, to: mv.to, promotion: 'q' }); last = m; draw();
     $('pzLog').textContent += (step ? ' ' : '') + m.san;
-    if (g.isCheckmate()) { solved = true; $('board').classList.add('solved'); draw(); msg(`Checkmate! ${m.san}${pz.rating ? `. You just solved a ${pz.rating}-rated puzzle.` : '. Well played.'} ♞`, 'ok'); unlock('chess'); return; }
+    if (g.isCheckmate()) { solved = true; $('board').classList.add('solved'); draw(); msg(`Checkmate! ${m.san}${pz.rating ? `. You just solved a ${pz.rating}-rated puzzle.` : '. Well played.'} ♞`, 'ok'); matrix(3200); toast('♞ Checkmate! Well played.'); return; }
     const exact = pz.sol[step] === uci(m);
     if (pz.n === 2 && step === 0 && (exact || forcedAfter())) {
       busy = true; msg('Strong move. The opponent responds…');

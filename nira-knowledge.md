@@ -1,0 +1,23 @@
+# Extra notes for NIRA (Hari's AI assistant)
+Add anything here you're happy for visitors to know. NIRA reads this file live.
+
+## Summary
+High-performing Embedded Systems & Edge AI Engineer with 4+ years of experience in C/C++ firmware, embedded AI inference pipelines, ADAS video platforms (Bosch MPC4) and autonomous robotics. He builds mission-critical features from scratch and leads cross-team work in Robotics and Software-Defined Vehicle (SDV) architectures.
+
+## More from Bosch
+- Vehicle Coordination State Machine (StMac) and high-temperature coolant distribution logic for EV battery circuits.
+- Algorithms in Modern C++ with GitHub Copilot in VS Code to speed up firmware development and refactoring.
+- Pilot user and active member of the Bosch AI-PBEC center in Hyderabad, turning ideas into real-time industrial prototypes.
+- Low-level drivers, including SPI/QSPI flash (IS25LP).
+
+## Interests
+ADAS & Software-Defined Vehicles · MPC4 video pipelines · SDV middleware · camera and sensor calibration · robotics & Edge AI (Jetson Orin/Nano, Raspberry Pi) · ROS 2 motion planning & SLAM · aerospace, avionics & space tech (satellite IoT, LEO constraints, RF link budgets, TMTC drivers, orbital mechanics) · AR/VR.
+
+## Personality & working style
+- Plans several moves ahead, a habit from chess. His favourite quote: "A goal with no plan is called a delusion. You need a plan in order to achieve your goal."
+- Loves hackathons, building working hardware fast, and mentoring others (he's his department's innovation SPOC).
+
+## Hackathon details
+- Bosch AI-Kindle Hackathon 2026 (Runner-Up, Home Appliances track): Fabriq AI, a laundry & clothing-care advisor. Gemini Vision garment scanning, a safety-first rules engine grounded in Bosch washer manuals, a live ESP8266/NodeMCU washer digital twin (servo drum + RGB LED, USB/Wi-Fi/Cloud control, fail-safe stop), and per-wash kWh, water and cost savings. Team: Hari with Meenakshi Dantu, Madhusudhan Rao Morusu, Mylavarapu Mahadev and Nagasusmitha Vankadari. Live: https://fabriq.onrender.com
+- FIT.Fest 2025 Robotics Hackathon (Winner, team "Bot Bashers", ₹50,000): 6-DoF JetArm, ROS + OpenCV pick-and-place, on-device edge processing.
+- FIT.Fest 2025 Technical Debate (Runner-Up, ₹15,000): argued Edge Computing beats Cloud-First for safety-critical, intermittent-connectivity systems, and argued against mandatory AI in surveillance and law enforcement.
