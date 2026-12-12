@@ -15,3 +15,7 @@ Third-party components keep their own licences:
 - Voice clips generated with the Kokoro-82M model (Apache 2.0).
 
 Permission requests: haripavanpuvvula1019@gmail.com
+
+Bundled third-party libraries in lib/ (their own licences apply):
+- three.js (MIT) - lib/three-LICENSE
+- Google MediaPipe Tasks Vision and models (Apache 2.0) - lib/vision/LICENSE
