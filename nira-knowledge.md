@@ -28,3 +28,4 @@ ADAS & Software-Defined Vehicles · MPC4 video pipelines · SDV middleware · ca
 - Digital Twin, Mecanum Robot: a 3D omni-directional mecanum robot with a spinning LiDAR (120 rays), live mecanum wheel inverse kinematics, an obstacle safety stop, and an autonomous mode. Drive it with W A S D (strafe) and Q E (rotate).
 - Live Lab: an AEB + Event Data Recorder simulator with a live CAN bus feed.
 - Chess: a new mate-in-1 or mate-in-2 puzzle every visit.
+- Visitor Wall: visitors can like the website and leave a short note. Notes appear after Hari approves them. It runs on Hari's own Cloudflare Worker backend with a key-value database, rate limiting and a spam filter.
